@@ -1,0 +1,34 @@
+name: Generate Device Tree
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies and twrpdtgen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cpio abootimg unzip
+          pip install twrpdtgen
+
+      - name: Unpack and Generate Device Tree
+        run: |
+          unzip boot.zip
+          python3 -m twrpdtgen boot.img
+
+      - name: Upload Device Tree Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: device-tree
+          path: output/
+
